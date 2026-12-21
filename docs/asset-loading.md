@@ -87,6 +87,17 @@ builder.AddGameObjectManager<PlayerView>(_playerRef, GameObjectManagerOptions.Re
 - `LegacyInstancePool` -- uses the legacy pooling path
 - `LegacyManagedInstancePool` -- managed instance pool with lifecycle tracking
 
+#### Prewarming at runtime
+
+`Prewarm(count, token)` tops a pool up after the container is built, for example between rounds. It creates at most one inactive instance per frame until `count` exist, pooled or checked out. `Awake` runs during the prewarm, not on the first checkout.
+
+```csharp
+await _enemyPool.Prewarm(8, token);
+
+// From an MVC controller. The pool is shared by every controller with the same view prefab.
+await _enemyControllers[0].PrewarmViews(8, token);
+```
+
 ### Scoped GameObjects
 
 Instantiate a prefab that lives for the scope's lifetime:
