@@ -18,6 +18,13 @@ namespace DeepForestLabs
         UniTask<GameObject> Create(CancellationToken token);
         UniTask<GameObject> Create(Transform? parent, CancellationToken token);
         UniTask<GameObject> Create(Transform? parent, bool worldPositionStays, CancellationToken token);
+        
+        /// <summary>
+        /// Loads the prefab and tops the pool up until <paramref name="count"/> instances exist, pooled or checked
+        /// out. Creates at most one inactive instance per frame. With <see cref="GameObjectManagerOptions.UseCreate"/>
+        /// there is no pool, so it only loads the prefab.
+        /// </summary>
+        UniTask Prewarm(int count, CancellationToken token);
     }
 
     public interface IGameObjectManagerT<T> where T : Component
@@ -33,6 +40,13 @@ namespace DeepForestLabs
         UniTask<T> Create(CancellationToken token);
         UniTask<T> Create(Transform? parent, CancellationToken token);
         UniTask<T> Create(Transform? parent, bool worldPositionStays, CancellationToken token);
+        
+        /// <summary>
+        /// Loads the prefab and tops the pool up until <paramref name="count"/> instances exist, pooled or checked
+        /// out. Creates at most one inactive instance per frame. With <see cref="GameObjectManagerOptions.UseCreate"/>
+        /// there is no pool, so it only loads the prefab.
+        /// </summary>
+        UniTask Prewarm(int count, CancellationToken token);
     }
 }
 #nullable disable

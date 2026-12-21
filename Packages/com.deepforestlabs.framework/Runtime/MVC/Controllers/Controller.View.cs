@@ -84,6 +84,13 @@ namespace DeepForestLabs.MVC.Controllers
             await UniTask.WaitUntil(IsVisible, cancellationToken: token);
         }
 
+        /// <summary>
+        /// Tops up this controller's view pool ahead of <see cref="Show()"/>. The pool is shared by every controller
+        /// with the same view prefab, so <paramref name="count"/> is the total for all of them.
+        /// See <see cref="IGameObjectManagerT{T}.Prewarm"/>.
+        /// </summary>
+        public UniTask PrewarmViews(int count, CancellationToken token) => _viewPool.Prewarm(count, token);
+
         public void Refresh()
         {
             _model.Value = _model.Value;

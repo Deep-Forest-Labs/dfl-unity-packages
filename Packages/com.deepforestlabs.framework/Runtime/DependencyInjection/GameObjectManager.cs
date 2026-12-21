@@ -201,6 +201,77 @@ namespace DeepForestLabs
             return instance;
         }
 
+        public async UniTask Prewarm(int count, CancellationToken token)
+        {
+            Log.Assert(_referenceCount != 0, "ReferenceCount != 0");
+            token.ThrowIfCancellationRequested();
+            if (count <= 0)
+            {
+                return;
+            }
+
+            if (_prefab == null)
+            {
+                await Load(token);
+            }
+
+            if (_options.UseCreate)
+            {
+                return;
+            }
+
+            while (PrewarmStep(count))
+            {
+                await UniTask.NextFrame(token);
+            }
+        }
+
+        /// <summary>
+        /// Creates one pooled instance if fewer than <paramref name="count"/> exist. Returns false when there is
+        /// nothing left to create. Counts are read on every call because instances can be checked out or in between
+        /// frames. An unload clears the prefab, which also ends the prewarm.
+        /// </summary>
+        internal bool PrewarmStep(int count)
+        {
+            if (_prefab == null ||
+                PrewarmShortfall(count, _pooled.Count, _checkedOut.Count, _options.MaxPoolSize) == 0)
+            {
+                return false;
+            }
+
+            InstantiatePooled(_prefab);
+            return true;
+        }
+
+        /// <summary>
+        /// Instances still to create so <paramref name="count"/> exist, pooled or checked out. Never fills the pool
+        /// past <paramref name="maxPoolSize"/> (0 = no limit).
+        /// </summary>
+        internal static int PrewarmShortfall(int count, int pooled, int checkedOut, int maxPoolSize)
+        {
+            int shortfall = count - pooled - checkedOut;
+            if (maxPoolSize > 0)
+            {
+                shortfall = Mathf.Min(shortfall, maxPoolSize - pooled);
+            }
+
+            return Mathf.Max(0, shortfall);
+        }
+
+        // Instantiated active and then switched off, so Awake runs here and not on the first checkout.
+        private void InstantiatePooled(GameObject prefab)
+        {
+            GameObject instance = GameObject.Instantiate(prefab, _container.Transform);
+#if UNITY_EDITOR
+            if (_assetRef._mode == AssetRefMode.Addressables)
+            {
+                AddressablesManager.onInstantiated?.Invoke(instance);
+            }
+#endif
+            instance.SetActive(false);
+            _pooled.Enqueue(instance);
+        }
+
         private void Pop()
         {
             Interlocked.Decrement(ref _referenceCount);
@@ -255,15 +326,7 @@ namespace DeepForestLabs
                 int prewarmCount = _options.ResolvePrewarmCount();
                 for (int i = 0; i < prewarmCount; i++)
                 {
-                    GameObject prewarm = GameObject.Instantiate(_prefab, _container.Transform);
-#if UNITY_EDITOR
-                    if (_assetRef._mode == AssetRefMode.Addressables)
-                    {
-                        AddressablesManager.onInstantiated?.Invoke(prewarm);
-                    }
-#endif
-                    prewarm.SetActive(false);
-                    _pooled.Enqueue(prewarm);
+                    InstantiatePooled(_prefab);
                 }
             }
 
@@ -367,6 +430,8 @@ namespace DeepForestLabs
 
             return instance;
         }
+
+        public UniTask Prewarm(int count, CancellationToken token) => _proxy.Prewarm(count, token);
 
         private void OnLoaded(GameObject go)
         {
