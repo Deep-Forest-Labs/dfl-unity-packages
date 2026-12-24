@@ -104,7 +104,7 @@ namespace DeepForestLabs
             }
 
             // Stop recursion if we just processed the root container.
-            if (this != Root)
+            if (!IsMain)
             {
 #pragma warning disable CS0612
                 return _parent.InjectField(instance, fieldInfo);

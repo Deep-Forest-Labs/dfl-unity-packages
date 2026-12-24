@@ -182,7 +182,7 @@ namespace DeepForestLabs
             }
 
             // Stop recursion if we just processed the root container. 
-            if (this != Root)
+            if (!IsMain)
             {
                 return await _parent.CreateRecursive<T>(origin, token);
             }
