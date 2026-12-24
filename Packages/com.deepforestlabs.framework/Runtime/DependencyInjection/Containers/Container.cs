@@ -28,6 +28,13 @@ namespace DeepForestLabs
         internal readonly string _name;
         internal readonly GameObject _gameObject;
         internal readonly Container _parent;
+
+        /// <summary>
+        /// The top of the chain, where a lookup stops. Read from the chain itself: <see cref="Root"/> is already null
+        /// while the main scope cancels, and a lookup made then would never stop.
+        /// </summary>
+        private bool IsMain => ReferenceEquals(_parent, this);
+
         internal readonly bool _isFactory;
         internal readonly List<Container> _children = new();
         internal readonly List<object> _transients = new();

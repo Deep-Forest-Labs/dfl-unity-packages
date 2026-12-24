@@ -181,7 +181,7 @@ namespace DeepForestLabs
                 return FieldInjectResult.FromSuccess(dependency);
             }
 
-            if (this != Root)
+            if (!IsMain)
             {
                 return await _parent.InjectFieldRecursive(origin, instance, fieldInfo, token);
             }

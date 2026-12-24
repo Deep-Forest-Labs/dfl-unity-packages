@@ -50,7 +50,7 @@ namespace DeepForestLabs
             }
 
             // Stop recursion if we just processed the root container.
-            if (this != Root)
+            if (!IsMain)
             {
                 return _parent.Get(type);
             }
@@ -70,7 +70,7 @@ namespace DeepForestLabs
                 return castedScoped;
             }
 
-            if (this != Root) // Stop recursion if we just processed the root container.
+            if (!IsMain) // Stop recursion if we just processed the root container.
             {
                 return _parent.FindRecursive<T>(origin, type);
             }
